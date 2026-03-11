@@ -14,7 +14,7 @@ export const products: Product[] = [
     slug: "aviator-predictor-pack",
     title: "Aviator Predictor Pack",
     category: "Predictor System",
-    price: "30,000 MZN",
+    price: "1500 MZN",
     shortDescription:
       "Real-time crash signals and analytics for Aviator players.",
 
@@ -35,7 +35,7 @@ export const products: Product[] = [
     slug: "forex-robot-pack",
     title: "Forex Robot Pack",
     category: "Trading Bot",
-    price: "35,000 MZN",
+    price: "50,000 MZN",
 
     shortDescription:
       "Automated trading robot presentation with professional interface.",

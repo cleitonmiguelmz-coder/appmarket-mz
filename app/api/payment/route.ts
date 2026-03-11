@@ -14,9 +14,15 @@ export async function POST(req: Request) {
       );
     }
 
-    const msisdn = phone.replace("+258", "");
+    // limpar telefone
+    let msisdn = phone.replace(/\D/g, "");
 
-    // escolher endpoint conforme método
+    // remover prefixo 258 se existir
+    if (msisdn.startsWith("258")) {
+      msisdn = msisdn.slice(3);
+    }
+
+    // escolher endpoint
     const endpoint =
       method === "emola"
         ? `https://my.debito.co.mz/api/v1/wallets/${walletId}/c2b/emola`
@@ -25,28 +31,28 @@ export async function POST(req: Request) {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
-        "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
         Accept: "application/json",
       },
       body: JSON.stringify({
-        msisdn: msisdn,
+        msisdn,
         amount: Number(amount),
         reference_description: product,
         internal_notes: "AppMarket purchase",
       }),
     });
 
-    const raw = await response.text();
-    console.log("Debito response:", raw);
+    const text = await response.text();
+    console.log("Debito raw response:", text);
 
     let data;
 
     try {
-      data = JSON.parse(raw);
+      data = JSON.parse(text);
     } catch {
       return NextResponse.json(
-        { success: false, error: "Debito returned HTML", raw },
+        { success: false, error: "Invalid response from Debito", raw: text },
         { status: 500 }
       );
     }
@@ -60,13 +66,14 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      data,
+      transaction: data,
     });
+
   } catch (error) {
     console.error("Payment error:", error);
 
     return NextResponse.json(
-      { success: false, error: "Payment failed" },
+      { success: false, error: "Internal payment error" },
       { status: 500 }
     );
   }

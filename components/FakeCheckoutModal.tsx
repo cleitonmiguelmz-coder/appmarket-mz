@@ -14,6 +14,16 @@ function parseAmount(price: string) {
   return Number(num);
 }
 
+function cleanPhone(phone: string) {
+  let num = phone.replace(/\D/g, "");
+
+  if (num.startsWith("258")) {
+    num = num.slice(3);
+  }
+
+  return num;
+}
+
 export default function FakeCheckoutModal({
   open,
   onClose,
@@ -32,6 +42,20 @@ export default function FakeCheckoutModal({
       return;
     }
 
+    const clean = cleanPhone(phone);
+
+    // validação M-Pesa
+    if (method === "mpesa" && !(clean.startsWith("84") || clean.startsWith("85"))) {
+      alert("M-Pesa numbers must start with 84 or 85");
+      return;
+    }
+
+    // validação e-Mola
+    if (method === "emola" && !(clean.startsWith("86") || clean.startsWith("87"))) {
+      alert("e-Mola numbers must start with 86 or 87");
+      return;
+    }
+
     try {
       setLoading(true);
 
@@ -45,7 +69,7 @@ export default function FakeCheckoutModal({
         body: JSON.stringify({
           product: productTitle,
           amount,
-          phone,
+          phone: clean,
           method,
         }),
       });
@@ -71,7 +95,6 @@ export default function FakeCheckoutModal({
 
       <div className="w-full max-w-lg rounded-2xl border border-neutral-200 bg-white p-8 shadow-2xl">
 
-        {/* header */}
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">Secure checkout</h2>
 
@@ -83,7 +106,6 @@ export default function FakeCheckoutModal({
           </button>
         </div>
 
-        {/* product */}
         <div className="mt-6 rounded-xl border border-neutral-200 bg-neutral-50 p-5">
 
           <p className="text-sm text-neutral-500">Product</p>
@@ -94,7 +116,6 @@ export default function FakeCheckoutModal({
 
         </div>
 
-        {/* phone */}
         <div className="mt-6">
 
           <label className="text-sm text-neutral-600">
@@ -111,7 +132,6 @@ export default function FakeCheckoutModal({
 
         </div>
 
-        {/* payment method */}
         <div className="mt-6">
 
           <p className="text-sm font-medium text-neutral-700">
@@ -146,7 +166,6 @@ export default function FakeCheckoutModal({
 
         </div>
 
-        {/* pay */}
         <button
           onClick={startPayment}
           disabled={loading}
